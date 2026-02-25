@@ -1,0 +1,9 @@
+# comment
+// another comment style
+
+0.000001 WS 0 8 seq 0 0 0
+0.000002 rs 8 8 rand 0 0 0
+0.000003 Wr 16 8 seq 0 0 0
+0.000004 XX 24 8 rand 0 0 0
+badline
+0.000005 R 32 8 rand 0 0 0

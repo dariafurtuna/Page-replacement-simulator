@@ -1,0 +1,4 @@
+# timestamp op lba size pattern v1 v2 v3
+0.000001 WS 0 8 seq 0 0 0
+0.000002 RS 0 8 seq 0 0 0
+0.000003 RS 8 8 seq 0 0 0
