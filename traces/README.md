@@ -17,4 +17,4 @@ python scripts/run_experiments.py --trace-dir traces --algos fifo,lru,lfu,clock,
 Notes:
 
 - This repo does not ship FIU traces.
-- Supported suffixes for `--trace-dir`: `.txt`, `.trace`, `.log`, `.gz`, `.blk`, `.trc`, `.dat`.
+- Supported suffixes for `--trace-dir`: `.txt`, `.trace`, `.log`, `.gz`, `.blk`, `.trc`, `.dat`, `.revised`.

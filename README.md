@@ -32,6 +32,7 @@ The runner accepts trace-like suffixes:
 - `.blk`
 - `.trc`
 - `.dat`
+- `.revised`
 
 ## Project structure
 

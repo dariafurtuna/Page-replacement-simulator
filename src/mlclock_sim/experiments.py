@@ -9,7 +9,17 @@ from .simulator import simulate_trace
 from .trace_parser import estimate_unique_pages
 
 DEFAULT_ALGOS = ["fifo", "lru", "lfu", "clock", "spclock", "mlclock"]
-TRACE_SUFFIXES = {".txt", ".trace", ".log", ".gz", ".blk", ".trc", ".dat", ""}
+TRACE_SUFFIXES = {
+    ".txt",
+    ".trace",
+    ".log",
+    ".gz",
+    ".blk",
+    ".trc",
+    ".dat",
+    ".revised",
+    "",
+}
 
 
 def _is_trace_candidate(path: Path) -> bool:
@@ -57,7 +67,7 @@ def collect_traces(
     if not unique:
         raise ValueError(
             "No trace files found. Use --trace and/or --trace-dir. "
-            "Expected file suffixes: .txt, .trace, .log, .gz, .blk, .trc, .dat."
+            "Expected file suffixes: .txt, .trace, .log, .gz, .blk, .trc, .dat, .revised."
         )
     return unique
 
