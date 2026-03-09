@@ -17,4 +17,8 @@ python scripts/run_experiments.py --trace-dir traces --algos fifo,lru,lfu,clock,
 Notes:
 
 - This repo does not ship FIU traces.
-- Supported suffixes for `--trace-dir`: `.txt`, `.trace`, `.log`, `.gz`, `.blk`, `.trc`, `.dat`, `.revised`.
+- Supported suffixes for `--trace-dir`: `.txt`, `.csv`, `.trace`, `.log`, `.gz`, `.blk`, `.blkparse`, `.trc`, `.dat`, `.revised`.
+- Empty files are ignored automatically (useful for partial FIU downloads).
+- Metadata files named `README.*`, `DISCLAIMER.*`, and `MD5.*` are ignored in `--trace-dir`.
+- `.blkparse` traces include PID and support `--scope local` / `--scope hybrid`.
+- Cambridge/MSR `.csv` traces are supported (timestamp, type, offset, size fields).

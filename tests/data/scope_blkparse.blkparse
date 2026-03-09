@@ -1,0 +1,6 @@
+1000000 10 p10 0 8 R 8 0 deadbeef
+1000001 20 p20 8 8 R 8 0 deadbeef
+1000002 10 p10 0 8 R 8 0 deadbeef
+1000003 20 p20 8 8 R 8 0 deadbeef
+1000004 10 p10 16 8 W 8 0 deadbeef
+1000005 20 p20 24 8 W 8 0 deadbeef

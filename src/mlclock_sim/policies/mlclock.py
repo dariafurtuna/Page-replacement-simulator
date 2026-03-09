@@ -240,7 +240,7 @@ class MLClockPolicy(CachePolicy):
 
     def _predict(self, ref_count: int, last_access_ts: float, now_ts: float) -> int:
         self.total_predictions += 1
-        xd = (now_ts - last_access_ts) / max(1, self.capacity)
+        xd = (now_ts - last_access_ts) / max(1, len(self._ring))
         xc = float(ref_count)
         score = (xd * self.wd) + (xc * self.wc) + (1.0 * self.wb)
         return 1 if score >= 0 else 0
@@ -257,7 +257,7 @@ class MLClockPolicy(CachePolicy):
         vpredict = self._predict(ref_count, last_access_ts, now_ts)
         if vpredict != vexpect:
             self.mispredictions += 1
-        xd = (now_ts - last_access_ts) / max(1, self.capacity)
+        xd = (now_ts - last_access_ts) / max(1, len(self._ring))
         xc = float(ref_count)
         delta = self.lr * (vexpect - vpredict)
         self.wd += delta * xd
@@ -287,8 +287,9 @@ class MLClockPolicy(CachePolicy):
         pos = bisect_left(self._dirty_ids, page_id)
         if pos < len(self._dirty_ids) and self._dirty_ids[pos] == page_id:
             return
+        old_len = len(self._dirty_ids)
         insort(self._dirty_ids, page_id)
-        if self._d_hand_pos > pos:
+        if old_len > 0 and self._d_hand_pos >= pos:
             self._d_hand_pos += 1
 
     def _remove_dirty_id(self, page_id: int) -> None:

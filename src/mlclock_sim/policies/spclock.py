@@ -139,8 +139,9 @@ class SpClockPolicy(CachePolicy):
         pos = bisect_left(self._dirty_ids, page_id)
         if pos < len(self._dirty_ids) and self._dirty_ids[pos] == page_id:
             return
+        old_len = len(self._dirty_ids)
         insort(self._dirty_ids, page_id)
-        if self._dirty_hand_pos > pos:
+        if old_len > 0 and self._dirty_hand_pos >= pos:
             self._dirty_hand_pos += 1
 
     def _remove_dirty_id(self, page_id: int) -> None:

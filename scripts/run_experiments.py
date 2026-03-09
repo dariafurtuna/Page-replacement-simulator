@@ -59,6 +59,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--out", required=True, help="Output directory.")
     parser.add_argument("--lr", type=float, default=0.01, help="ML-CLOCK learning rate.")
     parser.add_argument(
+        "--scope",
+        choices=["global", "local", "hybrid"],
+        default="global",
+        help="Cache sharing scope: global shared cache, per-process local, or hybrid.",
+    )
+    parser.add_argument(
+        "--hybrid-local-ratio",
+        type=float,
+        default=0.5,
+        help="For --scope hybrid: fraction of total cache reserved for local per-PID pools.",
+    )
+    parser.add_argument(
         "--progress-every",
         type=int,
         default=100000,
@@ -97,6 +109,8 @@ def main() -> int:
         cache_spec, ratio_mode = parse_cache_size_spec(args.cache_sizes)
         if args.progress_every <= 0:
             raise ValueError("--progress-every must be > 0")
+        if not (0.0 <= args.hybrid_local_ratio <= 1.0):
+            raise ValueError("--hybrid-local-ratio must be in [0,1]")
     except ValueError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
@@ -118,6 +132,8 @@ def main() -> int:
             verbose=args.verbose,
             progress=not args.no_progress,
             progress_every=args.progress_every,
+            scope=args.scope,
+            hybrid_local_ratio=args.hybrid_local_ratio,
         )
     except FileNotFoundError as exc:
         print(f"Error: {exc}", file=sys.stderr)

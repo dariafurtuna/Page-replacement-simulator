@@ -9,6 +9,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+MLCLOCK_ALGO = "mlclock"
+
 
 def _trace_algo_groups(
     rows: Iterable[dict],
@@ -44,6 +46,36 @@ def _new_figure(n_traces: int) -> tuple[plt.Figure, list[plt.Axes]]:
     return fig, [ax for row in axes for ax in row]
 
 
+def _algo_draw_order(algos: Iterable[str]) -> list[str]:
+    """
+    Ensure ML-CLOCK is rendered last so overlapping lines remain visible.
+    """
+    base = sorted(algos)
+    if MLCLOCK_ALGO in base:
+        base.remove(MLCLOCK_ALGO)
+        base.append(MLCLOCK_ALGO)
+    return base
+
+
+def _plot_algo_series(
+    ax: plt.Axes,
+    grouped_points: dict[str, list[tuple[int, float]]],
+) -> None:
+    for algo in _algo_draw_order(grouped_points.keys()):
+        points = grouped_points[algo]
+        x = [p[0] for p in points]
+        y = [p[1] for p in points]
+        is_mlclock = algo == MLCLOCK_ALGO
+        ax.plot(
+            x,
+            y,
+            marker="o",
+            label=algo,
+            linewidth=2.4 if is_mlclock else 1.8,
+            zorder=10 if is_mlclock else 3,
+        )
+
+
 def plot_hit_ratio(rows: list[dict], out_dir: str | Path) -> Path:
     grouped = _trace_algo_groups(rows, metric="hit_ratio")
     traces = sorted(grouped)
@@ -52,10 +84,7 @@ def plot_hit_ratio(rows: list[dict], out_dir: str | Path) -> Path:
 
     fig, axes = _new_figure(len(traces))
     for ax, trace in zip(axes, traces):
-        for algo, points in sorted(grouped[trace].items()):
-            x = [p[0] for p in points]
-            y = [p[1] for p in points]
-            ax.plot(x, y, marker="o", label=algo)
+        _plot_algo_series(ax, grouped[trace])
         ax.set_title(f"{trace}: hit ratio vs cache size")
         ax.set_xlabel("cache size (pages)")
         ax.set_ylabel("hit ratio")
@@ -77,10 +106,7 @@ def plot_storage_writes(rows: list[dict], out_dir: str | Path) -> Path:
 
     fig, axes = _new_figure(len(traces))
     for ax, trace in zip(axes, traces):
-        for algo, points in sorted(grouped[trace].items()):
-            x = [p[0] for p in points]
-            y = [p[1] for p in points]
-            ax.plot(x, y, marker="o", label=algo)
+        _plot_algo_series(ax, grouped[trace])
         ax.set_title(f"{trace}: storage writes vs cache size")
         ax.set_xlabel("cache size (pages)")
         ax.set_ylabel("storage writes")

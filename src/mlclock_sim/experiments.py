@@ -11,13 +11,16 @@ from .trace_parser import estimate_unique_pages
 DEFAULT_ALGOS = ["fifo", "lru", "lfu", "clock", "spclock", "mlclock"]
 TRACE_SUFFIXES = {
     ".txt",
+    ".csv",
     ".trace",
     ".log",
     ".gz",
     ".blk",
+    ".blkparse",
     ".trc",
     ".dat",
     ".revised",
+    ".spc",
     "",
 }
 
@@ -26,6 +29,13 @@ def _is_trace_candidate(path: Path) -> bool:
     if not path.is_file():
         return False
     if path.name.startswith("."):
+        return False
+    if path.stem.lower() in {"readme", "disclaimer", "md5"}:
+        return False
+    try:
+        if path.stat().st_size == 0:
+            return False
+    except OSError:
         return False
     return path.suffix.lower() in TRACE_SUFFIXES
 
@@ -67,7 +77,8 @@ def collect_traces(
     if not unique:
         raise ValueError(
             "No trace files found. Use --trace and/or --trace-dir. "
-            "Expected file suffixes: .txt, .trace, .log, .gz, .blk, .trc, .dat, .revised."
+            "Expected file suffixes: .txt, .csv, .trace, .log, .gz, .blk, .blkparse, "
+            ".trc, .dat, .revised, .spc."
         )
     return unique
 
@@ -162,6 +173,8 @@ def run_experiments(
     verbose: bool = False,
     progress: bool = True,
     progress_every: int = 100_000,
+    scope: str = "global",
+    hybrid_local_ratio: float = 0.5,
 ) -> list[dict]:
     if progress_every <= 0:
         raise ValueError("progress_every must be > 0")
@@ -183,7 +196,7 @@ def run_experiments(
         for algo in algos:
             for capacity in capacities:
                 run_tag = (
-                    f"trace={trace_path.name} algo={algo} cache={capacity}"
+                    f"trace={trace_path.name} algo={algo} cache={capacity} scope={scope}"
                 )
                 if progress:
                     print(f"[RUN] start {run_tag}", flush=True)
@@ -191,7 +204,7 @@ def run_experiments(
 
                 def _on_progress(requests: int, elapsed_s: float) -> None:
                     print(
-                        f"[RUN] progress {run_tag} requests={requests:,} "
+                        f"[RUN] progress {run_tag} page_requests={requests:,} "
                         f"elapsed={elapsed_s:.1f}s",
                         flush=True,
                     )
@@ -206,18 +219,22 @@ def run_experiments(
                     verbose=verbose,
                     progress_every=progress_every if progress else 0,
                     progress_cb=_on_progress if progress else None,
+                    scope=scope,
+                    hybrid_local_ratio=hybrid_local_ratio,
                 )
                 elapsed = perf_counter() - run_start
                 if progress:
                     print(
-                        f"[RUN] done {run_tag} requests={metrics.requests:,} "
-                        f"elapsed={elapsed:.1f}s hit_ratio={metrics.hit_ratio:.4f}",
+                        f"[RUN] done {run_tag} trace_rows={metrics.trace_rows:,} "
+                        f"page_requests={metrics.requests:,} elapsed={elapsed:.1f}s "
+                        f"hit_ratio={metrics.hit_ratio:.4f}",
                         flush=True,
                     )
                 row = {
                     "trace": trace_path.name,
                     "trace_path": str(trace_path),
                     "algo": algo,
+                    "scope": scope,
                     "cache_size": capacity,
                     "cache_ratio_of_unique_pages": ratio_lookup.get(capacity, ""),
                     "unique_pages": unique_pages if unique_pages is not None else "",

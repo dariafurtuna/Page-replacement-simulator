@@ -9,6 +9,10 @@ class TraceEvent:
     timestamp: float
     page_id: int
     is_write: bool
+    pid: int = 0
+    trace_row: int = 0
+    request_page_index: int = 0
+    request_page_count: int = 1
 
 
 @dataclass
@@ -20,6 +24,7 @@ class AccessResult:
 
 @dataclass
 class SimulationMetrics:
+    trace_rows: int = 0
     requests: int = 0
     hits: int = 0
     misses: int = 0
@@ -37,14 +42,15 @@ class SimulationMetrics:
 
     def to_row(self) -> dict[str, Any]:
         row: dict[str, Any] = {
-            "requests": self.requests,
-            "hits": self.hits,
-            "misses": self.misses,
-            "hit_ratio": self.hit_ratio,
-            "storage_reads": self.storage_reads,
-            "storage_writes": self.storage_writes,
-            "dirty_evictions": self.dirty_evictions,
-            "clean_evictions": self.clean_evictions,
+            'trace_rows': self.trace_rows,
+            'requests': self.requests,
+            'hits': self.hits,
+            'misses': self.misses,
+            'hit_ratio': self.hit_ratio,
+            'storage_reads': self.storage_reads,
+            'storage_writes': self.storage_writes,
+            'dirty_evictions': self.dirty_evictions,
+            'clean_evictions': self.clean_evictions,
         }
         row.update(self.extra)
         return row
